@@ -196,6 +196,37 @@ Always open the local path:
 
 Never open the NAS mount in XAnyLabeling.
 
+## Desktop GUI wrapper
+
+This project now includes a lightweight Tkinter desktop application that wraps the
+existing manager and preserves the authoritative batch logic. The GUI does not
+replace the manager, Rclone workflow, or SQLite state model; it simply exposes the
+existing workflow in a user-friendly interface.
+
+Launch it from the project root:
+
+```bash
+./run_gui.sh
+```
+
+or directly:
+
+```bash
+python3 desktop_app.py
+```
+
+The GUI performs the same project actions that the scripts already expose, including:
+
+- loading and saving configuration from `config.env`
+- running the existing manager status and sync behavior
+- starting XAnyLabeling on the active local batch
+- closing and reviewing the current batch
+- prompting for approval when intentionally unannotated images are present
+- showing progress and logs without bypassing the project state machine
+
+The GUI is intentionally thin and uses the real manager scripts rather than building
+an independent duplicate workflow.
+
 ## 8. What is configurable
 
 `config.env` controls:
@@ -226,3 +257,11 @@ A remote change detected since the batch baseline produces `CONFLICT` instead of
 A local batch is removed only after annotation upload and verification succeed.
 
 Unsynchronized local annotations remain local.
+
+## GUI summary
+
+- Configuration remains authoritative in `config.env`.
+- All batch operations still pass through the existing manager logic.
+- XAnyLabeling is launched in a separate process against the local batch folder.
+- The desktop app is built for ergonomics, not for reimplementing the data workflow.
+- The underlying batch, conflict, retry, and approval logic remain the real source of truth.
