@@ -1,0 +1,25 @@
+[Unit]
+Description=NAS Data Annotation System - Central Backend API
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=nasadmin
+Group=nasadmin
+WorkingDirectory=/opt/nas_annotation_automation/backend
+EnvironmentFile=/etc/nas_annotation/backend.env
+ExecStart=/opt/nas_annotation_automation/backend/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
+Restart=on-failure
+RestartSec=5s
+LimitNOFILE=65536
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/nas_annotation_automation/backend/logs
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

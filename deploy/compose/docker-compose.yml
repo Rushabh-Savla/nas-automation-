@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: nas_annotation_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nas_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nas_password_secure}
+      POSTGRES_DB: ${POSTGRES_DB:-nas_annotation}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nas_user} -d ${POSTGRES_DB:-nas_annotation}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal_net
+
+  backend:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    container_name: nas_annotation_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-nas_user}:${POSTGRES_PASSWORD:-nas_password_secure}@postgres:5432/${POSTGRES_DB:-nas_annotation}
+      SECRET_KEY: ${SECRET_KEY:-change_this_to_a_64_character_random_secret_in_production}
+      ENVIRONMENT: production
+      LOG_LEVEL: INFO
+      BOOTSTRAP_ADMIN_USER: ${BOOTSTRAP_ADMIN_USER:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+    networks:
+      - internal_net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: nas_annotation_proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ../caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../../frontend/dist:/var/www/html:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+    networks:
+      - internal_net
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  internal_net:
+    driver: bridge

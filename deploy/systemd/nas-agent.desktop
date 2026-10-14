@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=NAS Annotation Workstation
+Comment=Launches NAS Annotation Agent and X-AnyLabeling in user desktop session
+Exec=python3 -m agent.src.main launch
+Icon=accessories-image-viewer
+Terminal=false
+Categories=Graphics;Development;
+StartupNotify=true

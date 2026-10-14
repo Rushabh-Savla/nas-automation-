@@ -189,6 +189,9 @@ def envcfg():
 
 
 def cmdrun(cmd, timeout=None, input=None):
+    if isinstance(cmd, (list, tuple)) and cmd and str(cmd[0]).endswith(".py"):
+        import sys
+        cmd = [sys.executable] + list(cmd)
     try:
         proc = subprocess.run(
             cmd,
@@ -339,6 +342,18 @@ def markrun(db):
 
 
 def symlink(path, target):
+    if os.name == "nt":
+        import _winapi
+        try:
+            os.rmdir(str(path))
+        except OSError:
+            try:
+                os.unlink(str(path))
+            except OSError:
+                pass
+        _winapi.CreateJunction(str(target), str(path))
+        return
+
     temp = path.with_name(path.name + ".new")
     try:
         if temp.exists() or temp.is_symlink():

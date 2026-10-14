@@ -1,3 +1,36 @@
-scripts/__pycache__
-tests/__pycache__
-__pycache__
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment files and credentials (CRITICAL: never commit real credentials)
+backend/.env
+*.env.local
+*.key
+state/device.key
+
+# Node / Frontend build artifacts
+node_modules/
+frontend/node_modules/
+frontend/dist/
+dist/
+
+# Local databases and runtime state
+state/
+*.db
+*.db-wal
+*.db-shm
+
+# Workspace data and batches (do not commit production images or batches)
+batches/
+backups/
+logs/
+tmp/
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -53,12 +53,30 @@ class BatchTest(unittest.TestCase):
 
     def tearDown(self):
         self.db.close()
+        current = self.tmp / "local" / "current"
+        if os.name == "nt":
+            try:
+                os.rmdir(str(current))
+            except OSError:
+                try:
+                    os.unlink(str(current))
+                except OSError:
+                    pass
         for path in sorted(self.tmp.rglob("*"), key=lambda x: len(x.parts), reverse=True):
-            if path.is_file() or path.is_symlink():
-                path.unlink()
-            elif path.is_dir():
-                path.rmdir()
-        self.tmp.rmdir()
+            try:
+                if path.is_file() or path.is_symlink():
+                    path.unlink()
+                elif path.is_dir():
+                    path.rmdir()
+            except OSError:
+                try:
+                    path.unlink()
+                except OSError:
+                    pass
+        try:
+            self.tmp.rmdir()
+        except OSError:
+            pass
 
     def test_full_two_batch_lifecycle(self):
         self.assertEqual(mod.catalog(self.cfg, self.db), 3)

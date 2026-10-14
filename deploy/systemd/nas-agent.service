@@ -1,0 +1,19 @@
+[Unit]
+Description=NAS Data Annotation System - Local Annotator Agent
+After=network.target
+
+[Service]
+Type=simple
+User=%I
+WorkingDirectory=/home/%I/nas_annotation_automation
+EnvironmentFile=/home/%I/nas_annotation_automation/config.env
+ExecStart=/usr/bin/python3 -m agent.src.main run
+Restart=on-failure
+RestartSec=10s
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
